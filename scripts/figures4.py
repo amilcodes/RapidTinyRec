@@ -1,6 +1,6 @@
 """Session 4 figure: catalog scaling (synthetic denser catalogs on the real model).
 
-usage: python scripts/figures4.py RUNS_DIR OUT_DIR   (reads research/scale_catalog_office.json, RUNS/scaleA, RUNS/scaleP)
+usage: python scripts/figures4.py RUNS_DIR OUT_DIR   (reads research/results/scale_catalog_office.json, RUNS/scaleA, RUNS/scaleP)
 """
 import json, sys
 from pathlib import Path
@@ -9,7 +9,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 RUNS, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-RES = Path(__file__).resolve().parents[1] / 'research'
+RES = Path(__file__).resolve().parents[1] / 'research' / 'results'
 OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({'font.size': 9, 'axes.spines.top': False, 'axes.spines.right': False,
                      'figure.dpi': 150, 'savefig.bbox': 'tight'})

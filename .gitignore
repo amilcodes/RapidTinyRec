@@ -1,16 +1,32 @@
+# Python
 __pycache__/
 *.py[cod]
-.venv/
 *.egg-info/
 build/
 dist/
+.venv/
 .pytest_cache/
-.DS_Store
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local run output and model files
 /cache/
 /results/
 /releases/
 /compiler-cache/
+/runs/
 *.safetensors
 *.pt
 *.pth
+*.log
+nohup.out
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets
 .env
+.env.*

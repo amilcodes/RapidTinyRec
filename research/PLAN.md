@@ -111,7 +111,7 @@ See `lit_ledger.md`, `architecture_directions.md`, `kernel_techniques.md`.
   prefix-filtered exact N=16 ΔHR@10 **+0.70 [+0.12, +1.29]**, ΔHR@5 +0.66 [+0.29, +1.05],
   ΔNDCG@10 +0.36 [+0.13, +0.60]; N=32 ΔHR@10 +0.64 [+0.21, +1.09]. Under no-suffix scoring
   beam-50 and certified exact search give identical HR@10 (0.16235) → there, the scoring rule,
-  not the search, is what matters. Table: `results_table.md`.
+  not the search, is what matters. Table: `results/results_table.md`.
 - Bug caught locally before GPU time: Industrial has 48 first codes < beam 50
   (HF semantics: extra beams dead). Fixed.
 - **Full MiniOneRec semantics, BF16: 27.9 ms median / 28.0 p95** (fused first level +
@@ -212,8 +212,8 @@ See `lit_ledger.md`, `architecture_directions.md`, `kernel_techniques.md`.
   0.1587 (FP32 0.1589) — the faithful fast path; certified exact trie 14.3 ms (= BF16 14.4);
   beam-50 trie 14.3 ms; exact no-suffix 18.2 ms.
 - Whole-layer torch.compile incl. Triton attention: 14.29 vs 14.31 ms — no gain (GEMM-bound).
-- **Office, full test (4,866), exhaustive FP32 simulation** (`research/sim_office_full.md`,
-  `research/tune_office.md`): under the full objective exact search is slightly *worse* than
+- **Office, full test (4,866), exhaustive FP32 simulation** (`research/results/sim_office_full.md`,
+  `research/results/tune_office.md`): under the full objective exact search is slightly *worse* than
   beam-50 (NDCG@10 −0.08 [−0.14, −0.02]); beam-50 recovers 86.4% of the exact top-10. Codebook
   scoring untuned +0.90 [+0.35, +1.48] HR@10; validation-tuned codebook (w_c=0.5) **+1.15 [+0.55,
   +1.73] HR@10, +0.64 [+0.34, +0.96] NDCG@10**, matching the engine (0.1700 / 0.1309).
@@ -252,8 +252,8 @@ See `lit_ledger.md`, `architecture_directions.md`, `kernel_techniques.md`.
   full-semantics beam FP16 + template 25.6 ms (HR@10 0.1584, NDCG@10 0.1179); FP32 graph 96.5 ms.
   ⇒ Industrial A6000: certified decoding 1.8× faster than the fully optimized full-semantics beam
   at equal quality; 11.5 ms vs 14.0 ms is the L40S vs A6000 difference.
-- **Industrial, full test (4,533), exhaustive FP32** (`research/sim_industrial_full.md`,
-  `research/tune_industrial.md`): beam-50 recovers 93.9% of the exact top-10 under the full
+- **Industrial, full test (4,533), exhaustive FP32** (`research/results/sim_industrial_full.md`,
+  `research/results/tune_industrial.md`): beam-50 recovers 93.9% of the exact top-10 under the full
   objective (Office 86.4%); exact vs beam −0.02 pt HR@10 (n.s.). Validation-tuned codebook
   (w_c from the grid) +0.29 [−0.24, +0.84] HR@10, +0.02 NDCG@10 (n.s.); dropping the suffix
   −0.42 [−0.82, −0.02] / −0.46 [−0.65, −0.27]. Confirms: scoring gains are dataset-specific;
@@ -284,7 +284,7 @@ See `lit_ledger.md`, `architecture_directions.md`, `kernel_techniques.md`.
   356 Office users present in both validation and test). To certify top-10 a predictor must cover every prefix
   with U2 > s_10. Best hit rate at 128 guessed prefixes: 29% (previous request's top prefixes + history
   prefixes); history alone 6%, popularity 4%. The previous request's top-10 overlaps the next one by 31%.
-- **Certificate expansion sets are ~K under trie scoring** (`research/kscale.json`, both datasets). Prefixes
+- **Certificate expansion sets are ~K under trie scoring** (`research/results/kscale.json`, both datasets). Prefixes
   with U2 > s_K, median / p90 / p99: Office trie K=10 10/12/14, K=100 104/111/117, K=500 489/510/524,
   K=1000 932/960/979; Industrial similar. Codebook (w_c=0.5) has a heavier tail (K=10 p99 35, K=500 p99 1,058).
   Under the full-vocabulary objective the bound is loose: K=10 p90 1,715 of 2,488 prefixes.
@@ -293,16 +293,16 @@ See `lit_ledger.md`, `architecture_directions.md`, `kernel_techniques.md`.
   K=10 5/8/10, K=50 22/31/38, K=100 43/55/64, K=500 175/198/213 (Industrial K=500 205/238/259). One-forward
   certification is still rare (K=1: 44%, K=10: 0.5%). New engine `ExactTrieEngine` (`--engine exacttrie`)
   expands only multi-child prefixes; matches ExactEngine3 rank-for-rank and score-for-score on MPS FP32.
-- **Large-K search error (exhaustive FP32 simulation, `research/beam_recall_largeK.json`).** Recall of the exact
+- **Large-K search error (exhaustive FP32 simulation, `research/results/beam_recall_largeK.json`).** Recall of the exact
   top-W by beam-W: full objective Office 44% (W=10), 49% (50), 53% (100), 64% (500); Industrial 62/67/69/79%.
   Trie objective: Office 84/95/96/99.6%; Industrial 87/95/97/99.9%.
-- **The beam-search curse grows with list length** (`research/largeK_hr.json`, paired bootstrap vs the
+- **The beam-search curse grows with list length** (`research/results/largeK_hr.json`, paired bootstrap vs the
   MiniOneRec decode = full objective, beam-W). Exact search under the full objective: Office HR@50 −1.8 pt
   [−2.5, −1.1], HR@100 −2.5, HR@200 −3.5, HR@500 −4.3 [−5.3, −3.2]; Industrial −0.1 to −0.7 (n.s.). Codebook
   w_c=0.5, exact: Office HR@100 +2.3 [+1.5, +3.0], HR@500 +2.4 [+1.4, +3.3]; Industrial HR@200 +0.9 [+0.1, +1.6],
   HR@500 +0.9 [+0.0, +1.8]. Trie: Office HR@500 +1.0, Industrial −1.6. Beam search's prefix-first pruning acts as
   an implicit depth discount; with an explicit discount, exactness stops hurting.
-- **Validation-tuned trie family (`research/hybrid_rule.json`).** w_c chosen on validation = 0.75 for trie and
+- **Validation-tuned trie family (`research/results/hybrid_rule.json`).** w_c chosen on validation = 0.75 for trie and
   for a codebook(a,b)+trie(c) hybrid. Office HR@10 vs reference: codebook +1.15, hybrid +0.92 [+0.33, +1.52],
   trie +0.76 [+0.16, +1.34]; Industrial all +0.29 (n.s.). The trie rules need 9/35/204 second-forward rows (p99)
   for K=10/50/500 vs 35/180/1,058 for codebook.
@@ -668,7 +668,7 @@ Oscar refused key auth from an off-campus network (no Brown VPN), so this sessio
   stream at the start of `run()` and joins before the bound is used (after forward 1), so the per-request input
   is the 20-item history and the latency includes SASRec. Queued: `collab_job.sh` (file vs graph, top-500 at
   M = 256 / 512, FP8 throughput) on both datasets.
-- **Diversity caps (negative, `research/diversity_office.json`):** exact top-10 with ≤ 1–3 items per first code
+- **Diversity caps (negative, `research/results/diversity_office.json`):** exact top-10 with ≤ 1–3 items per first code
   or per (a, b), from certified top-500 lists (500-user cohort, LLM-only and fused): top-50-then-diversify recovers
   99.7–100% of the exact capped top-10 and returns 10 items for ≥ 99.4% of users, because a top-50 list already
   spans ~24–25 first codes. Diversity caps are not where exact search matters on these catalogs.
@@ -691,7 +691,7 @@ Oscar refused key auth from an off-campus network (no Brown VPN), so this sessio
     inside the graph (top-500 HR@1 0.034 vs 0.062) — not used.
   - *Fused top-500:* Office 3.08 ms (M = 256, 100%), 3.28 ms (M = 512); Industrial 3.50 ms at M = 256 (83.2%
     certified) → **4.23 ms at M = 512, 100% certified**.
-  - *Catalog scaling (`runs/scaleA`, `scaleP`, A6000; `research/scale_catalog_office.json`):* minimal expansion
+  - *Catalog scaling (`runs/scaleA`, `scaleP`, A6000; `research/results/scale_catalog_office.json`):* minimal expansion
     |N| flat at ≈ 8.4 / 42 / 410 (K = 10 / 50 / 500) from 10k to 1M SIDs (real: 4.7 / 22 / 167 thanks to 1,907
     single-child prefixes); guaranteed |E| grows with branching (K = 10: 7 → 290–537). Certified top-10 ≥ 99.6% at
     M = 16 and 100% at M = 32 at every size; top-50 ≥ 98.2% at M = 64, 100% at M = 128; top-500 needs M ≥ 512 on

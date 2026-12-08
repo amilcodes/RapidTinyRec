@@ -9,7 +9,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 RUNS, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-RES = Path(__file__).resolve().parents[1] / 'research'
+RES = Path(__file__).resolve().parents[1] / 'research' / 'results'
 OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({'font.size': 9, 'axes.spines.top': False, 'axes.spines.right': False,
                      'figure.dpi': 150, 'savefig.bbox': 'tight'})
